@@ -1,0 +1,31 @@
+name: Journal Sync
+
+on:
+  schedule:
+    - cron: "28 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  journal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: true
+
+      - name: Configure git identity
+        run: |
+          git config user.name "${{ secrets.GIT_NAME || 'niknezhadreza' }}"
+          git config user.email "${{ secrets.GIT_EMAIL || '134723486+niknezhadreza@users.noreply.github.com' }}"
+
+      - name: Run entry script
+        run: bash scripts/entry.sh
+
+      - name: Push changes
+        run: |
+          git pull --rebase origin HEAD || true
+          git push
